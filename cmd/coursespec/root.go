@@ -29,7 +29,7 @@ func newRootCommand(out io.Writer) *cobra.Command {
 		SilenceErrors: true,
 	}
 	root.SetOut(out)
-	root.AddCommand(newValidateCommand(), newLessonsCommand(), newSchemaCommand())
+	root.AddCommand(newValidateCommand(), newLessonsCommand(), newNarrationCommand(), newSchemaCommand())
 	root.SetFlagErrorFunc(func(c *cobra.Command, err error) error {
 		fmt.Fprintln(c.ErrOrStderr(), err)
 		return err
