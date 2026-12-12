@@ -1,0 +1,12 @@
+{
+  "name": "course-narration",
+  "version": "0.1.0",
+  "description": "Agent team that reviews and rewrites course narration for the ear, without changing its facts",
+  "author": "academyosio",
+  "license": "MIT",
+  "repository": "https://github.com/academyosio/course-spec",
+  "homepage": "https://github.com/academyosio/course-spec/blob/main/docs/guides/narration-style.md",
+  "commands": "./commands/",
+  "skills": "./skills/",
+  "agents": "./agents/"
+}
