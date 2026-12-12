@@ -1,0 +1,267 @@
+// Package narration checks narration style: what a listener can't follow or
+// a text-to-speech voice reads badly. The checks are deterministic and need
+// no network or model access. They implement the rules in
+// docs/guides/narration-style.md that a program can judge; the narration
+// agent team in specs/ reviews the rest.
+package narration
+
+import (
+	"fmt"
+	"regexp"
+	"slices"
+	"strings"
+	"unicode"
+
+	"github.com/academyosio/course-spec/deck"
+)
+
+// Rules.
+const (
+	LongSentence        = "long-sentence"
+	LongSlide           = "long-slide"
+	UnspokenPunctuation = "unspoken-punctuation"
+	ColonList           = "colon-list"
+	LongList            = "long-list"
+	Symbol              = "symbol"
+	WrittenPhrase       = "written-phrase"
+	RepeatedOpener      = "repeated-opener"
+	Digits              = "digits"
+)
+
+// AllRules lists every rule, in report order.
+var AllRules = []string{LongSentence, LongSlide, UnspokenPunctuation, ColonList, LongList, Symbol, WrittenPhrase, RepeatedOpener, Digits}
+
+// DefaultRules are the rules on unless Options says otherwise.
+var DefaultRules = []string{LongSentence, LongSlide, UnspokenPunctuation, ColonList, LongList, Symbol, WrittenPhrase, RepeatedOpener}
+
+// Default limits.
+const (
+	DefaultMaxWords      = 25
+	DefaultMaxSlideWords = 170
+)
+
+// Options adjusts the checks. The zero value checks the default rules with
+// the default limits.
+type Options struct {
+	// MaxWords is the longest sentence allowed, in words.
+	MaxWords int
+	// MaxSlideWords is the longest slide narration allowed, in words.
+	MaxSlideWords int
+	// Rules adds rules that are off by default, such as Digits.
+	Rules []string
+	// Skip turns rules off.
+	Skip []string
+}
+
+// Finding is one narration style problem.
+type Finding struct {
+	// Rule names the check, such as "long-sentence".
+	Rule string `json:"rule"`
+	// Slide is the slide's data-id.
+	Slide string `json:"slide"`
+	// Sentence is the sentence the finding is about; empty for a whole slide.
+	Sentence string `json:"sentence,omitempty"`
+	Message  string `json:"message"`
+	Fix      string `json:"fix"`
+}
+
+func (f Finding) String() string {
+	s := fmt.Sprintf("#%s: %s [%s]", f.Slide, f.Message, f.Rule)
+	if f.Sentence != "" {
+		s += fmt.Sprintf("\n  %q", f.Sentence)
+	}
+	return s + "\n  fix: " + f.Fix
+}
+
+// Validate reports an unknown rule name in o.
+func (o Options) Validate() error {
+	for _, r := range slices.Concat(o.Rules, o.Skip) {
+		if !slices.Contains(AllRules, r) {
+			return fmt.Errorf("unknown narration rule %q; rules are %s", r, strings.Join(AllRules, ", "))
+		}
+	}
+	return nil
+}
+
+func (o Options) enabled(rule string) bool {
+	if slices.Contains(o.Skip, rule) {
+		return false
+	}
+	return slices.Contains(DefaultRules, rule) || slices.Contains(o.Rules, rule)
+}
+
+func (o Options) maxWords() int {
+	if o.MaxWords > 0 {
+		return o.MaxWords
+	}
+	return DefaultMaxWords
+}
+
+func (o Options) maxSlideWords() int {
+	if o.MaxSlideWords > 0 {
+		return o.MaxSlideWords
+	}
+	return DefaultMaxSlideWords
+}
+
+// CheckDeck checks the default-language narration of every slide in d.
+func CheckDeck(d *deck.Deck, o Options) []Finding {
+	var fs []Finding
+	for _, sl := range d.Slides {
+		fs = append(fs, Check(sl.ID, sl.Narration, o)...)
+	}
+	return fs
+}
+
+// Check checks one slide's narration, with [PAUSE:ms] directives already
+// removed, as the deck package reads it.
+func Check(slide, text string, o Options) []Finding {
+	text = strings.TrimSpace(text)
+	if text == "" {
+		return nil
+	}
+	var fs []Finding
+	add := func(rule, sentence, msg, fix string) {
+		if o.enabled(rule) {
+			fs = append(fs, Finding{Rule: rule, Slide: slide, Sentence: sentence, Message: msg, Fix: fix})
+		}
+	}
+	if n := countWords(text); n > o.maxSlideWords() {
+		add(LongSlide, "", fmt.Sprintf("the slide's narration is %d words, over %d", n, o.maxSlideWords()),
+			"split the slide, or let the slide carry details the narration repeats")
+	}
+	sentences := Sentences(text)
+	for i, s := range sentences {
+		if n := countWords(s); n > o.maxWords() {
+			add(LongSentence, s, fmt.Sprintf("%d words, over %d", n, o.maxWords()),
+				"split it into sentences of one idea each")
+		}
+		if cs := found(s, ";()[]/→"); cs != "" {
+			add(UnspokenPunctuation, s, "punctuation a listener can't hear: "+cs,
+				"say it with words, or split the sentence")
+		}
+		if isColonList(s) {
+			add(ColonList, s, "a colon introduces a list", "say how many there are, then give each in its own sentence")
+		} else if isLongList(s) {
+			add(LongList, s, "four or more items in one sentence", "keep spoken lists to three, or break them into sentences")
+		}
+		if cs := found(s, "$%&#@+=<>"); cs != "" {
+			add(Symbol, s, "symbols a voice may misread: "+cs, "write them as words: dollars, percent, and")
+		}
+		if p := writtenPhrase(s); p != "" {
+			add(WrittenPhrase, s, fmt.Sprintf("%q reads like writing", p), "say it the way a person would")
+		}
+		if strings.ContainsFunc(s, unicode.IsDigit) {
+			add(Digits, s, "digits, which voices read inconsistently", "write the number the way it should be said")
+		}
+		if i >= 2 {
+			w := firstWord(s)
+			if w != "" && w == firstWord(sentences[i-1]) && w == firstWord(sentences[i-2]) {
+				add(RepeatedOpener, s, fmt.Sprintf("three sentences in a row start with %q", w), "vary how the sentences begin")
+			}
+		}
+	}
+	return fs
+}
+
+func countWords(s string) int { return len(strings.Fields(s)) }
+
+// found returns the characters of set that occur in s, space-separated.
+func found(s, set string) string {
+	var out []string
+	for _, r := range set {
+		if strings.ContainsRune(s, r) {
+			out = append(out, string(r))
+		}
+	}
+	return strings.Join(out, " ")
+}
+
+// isColonList reports a colon followed by three or more comma-separated
+// items, the last joined by "and" or "or".
+func isColonList(s string) bool {
+	_, after, ok := strings.Cut(s, ":")
+	if !ok {
+		return false
+	}
+	parts := strings.Split(after, ",")
+	if len(parts) < 3 {
+		return false
+	}
+	last := strings.TrimSpace(parts[len(parts)-1])
+	return strings.HasPrefix(last, "and ") || strings.HasPrefix(last, "or ")
+}
+
+// isLongList reports a sentence with four or more short comma-separated
+// items, the last joined by "and" or "or".
+func isLongList(s string) bool {
+	parts := strings.Split(s, ",")
+	if len(parts) < 4 {
+		return false
+	}
+	last := strings.TrimSpace(parts[len(parts)-1])
+	if !strings.HasPrefix(last, "and ") && !strings.HasPrefix(last, "or ") {
+		return false
+	}
+	short := 0
+	for _, p := range parts[1:] {
+		if countWords(p) <= 5 {
+			short++
+		}
+	}
+	return short >= 3
+}
+
+var writtenPhrases = regexp.MustCompile(`(?i)\b(the former|the latter|respectively|as follows|see below|see above|e\.g\.|i\.e\.|etc\.)`)
+
+func writtenPhrase(s string) string { return writtenPhrases.FindString(s) }
+
+func firstWord(s string) string {
+	f := strings.Fields(s)
+	if len(f) == 0 {
+		return ""
+	}
+	return strings.ToLower(strings.TrimFunc(f[0], func(r rune) bool { return !unicode.IsLetter(r) }))
+}
+
+var abbreviations = []string{"dr.", "mr.", "mrs.", "ms.", "st.", "jr.", "sr.", "vs.", "u.s."}
+
+// Sentences splits narration into sentences: each ends at ".", "!" or "?"
+// followed by a space or the end of the text, except after a common
+// abbreviation or a single capital initial.
+func Sentences(text string) []string {
+	var out []string
+	words := strings.Fields(text)
+	start := 0
+	for i, w := range words {
+		if !endsSentence(w) {
+			continue
+		}
+		out = append(out, strings.Join(words[start:i+1], " "))
+		start = i + 1
+	}
+	if start < len(words) {
+		out = append(out, strings.Join(words[start:], " "))
+	}
+	return out
+}
+
+func endsSentence(w string) bool {
+	t := strings.TrimRight(w, `"'”’)`)
+	if t == "" {
+		return false
+	}
+	switch t[len(t)-1] {
+	case '!', '?':
+		return true
+	case '.':
+	default:
+		return false
+	}
+	if slices.Contains(abbreviations, strings.ToLower(t)) {
+		return false
+	}
+	// A single capital initial, such as the "B." of "B. Max Mehl".
+	r := []rune(t)
+	return len(r) != 2 || !unicode.IsUpper(r[0])
+}
