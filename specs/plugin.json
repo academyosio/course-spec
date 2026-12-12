@@ -1,0 +1,17 @@
+{
+  "name": "course-narration",
+  "version": "0.1.0",
+  "description": "Agent team that reviews and rewrites course narration for the ear, without changing its facts",
+  "author": "academyosio",
+  "license": "MIT",
+  "repository": "https://github.com/academyosio/course-spec",
+  "homepage": "https://github.com/academyosio/course-spec/blob/main/docs/guides/narration-style.md",
+  "commands": "commands",
+  "skills": "skills",
+  "agents": "agents",
+  "context": "# Course Narration Team\n\nReviews each slide's narration (data-vo) in a course-spec deck so it sounds like a person talking and keeps its facts.\n\n## Command\n\n- `/course-narration:narration-review <deck or course dir>` - check, review and fix narration, then hand over for listening\n\n## Agents\n\n- narration-writer - rewrites narration for the ear without adding facts\n- narration-fact-checker - compares narration with its source; read-only\n- narration-ear-reviewer - flags what still sounds written; read-only\n\n## Dependencies\n\n- `coursespec` - deterministic narration checks (`coursespec narration`)\n- `vac` - the listening review (`vac html review`), run by a person",
+  "dependencies": [
+    {"name": "coursespec", "command": "coursespec"},
+    {"name": "vac", "command": "vac", "optional": true}
+  ]
+}

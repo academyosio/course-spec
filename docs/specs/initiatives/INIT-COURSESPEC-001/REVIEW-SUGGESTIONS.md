@@ -1,6 +1,6 @@
 # Review Suggestions: Final Assessments, Practice Quizzes, Partial Release
 
-From the PBHQ Academy course authors, after planning certificates for
+From course authors, after planning certificates for
 *From Launch to Traction*: six sections, each ending with a quiz, then a final
 assessment. Three gaps in the spec, in order of need.
 

@@ -1,0 +1,13 @@
+{
+  "$schema": "https://raw.githubusercontent.com/plexusone/multi-agent-spec/main/schema/deployment/deployment.schema.json",
+  "team": "course-narration",
+  "targets": [
+    {
+      "name": "dist-claude",
+      "platform": "claude-code",
+      "mode": "single-process",
+      "priority": "p1",
+      "output": "plugins/claude/agents"
+    }
+  ]
+}

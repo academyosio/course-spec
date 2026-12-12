@@ -54,3 +54,16 @@ commits implementing one carry the trailer `Refs: RMI-COURSESPEC-<NNN>`.
   - Depends on: `RMI-COURSESPEC-020`
 - [x] `RMI-COURSESPEC-022` Load, validate and report recordings: paths, timings, languages, and each lesson's status
   - Depends on: `RMI-COURSESPEC-021`
+
+## Phase 5 — Narration Quality
+
+**Theme:** Narration sounds like a person talking, and every course is checked the same way before it is recorded.
+
+- [x] `RMI-COURSESPEC-023` Narration style guide: rules for writing for the ear, and the review process, linked from the decks and AI agents guides
+- [x] `RMI-COURSESPEC-024` `narration` package: deterministic style checks on each slide's narration, each finding with a rule, the sentence, and a fix
+- [x] `RMI-COURSESPEC-025` `coursespec narration <dir>`: text and JSON output, rule selection and thresholds, and a non-zero exit with `--fail`
+  - Depends on: `RMI-COURSESPEC-024`
+- [x] `RMI-COURSESPEC-026` Narration agent team in the multi-agent-spec format under `specs/`: a writer, a fact checker and an ear reviewer, a VEAL loop gated on the deterministic checks, a command, and a skill
+  - Depends on: `RMI-COURSESPEC-023`, `RMI-COURSESPEC-025`
+- [x] `RMI-COURSESPEC-027` Claude Code plugin generated from `specs/` with assistantkit into `plugins/claude/`
+  - Depends on: `RMI-COURSESPEC-026`
