@@ -1,0 +1,55 @@
+# Narration Fix Loop - VEAL pattern
+# The checks and two reviewers validate; the writer fixes what they find.
+
+name: narration-fix
+type: VEAL
+description: |
+  Review and fix a course's narration until it passes the deterministic
+  checks, keeps its facts, and sounds like a person talking. A person then
+  listens in vac html review before anything is recorded.
+
+validator: narration-ear-reviewer
+actor: narration-writer
+
+max_attempts: 3
+escalation: human
+
+success_criteria: |
+  All validators report GO:
+  - coursespec narration reports no findings, or only findings left on purpose
+  - The fact checker finds no added facts, firmed hedges or quiz wording changes
+  - The ear reviewer finds nothing that sounds written
+  - coursespec validate reports no errors
+
+checks:
+  - id: narration-rules
+    description: Deterministic narration style checks
+    type: command
+    command: coursespec narration --fail ${COURSE_DIR}
+    required: true
+    expected: No narration findings
+
+  - id: course-valid
+    description: The course still validates after edits
+    type: command
+    command: coursespec validate ${COURSE_DIR}
+    required: true
+    expected: 0 errors
+
+  - id: fact-fidelity
+    description: narration-fact-checker compares the narration with the course's source and quizzes
+    type: manual
+    required: true
+    expected: GO from narration-fact-checker
+
+  - id: ear
+    description: narration-ear-reviewer reads each lesson as a listener would
+    type: manual
+    required: true
+    expected: GO from narration-ear-reviewer
+
+  - id: listening
+    description: A person plays each slide in vac html review and approves it; record with --require-review
+    type: manual
+    required: false
+    expected: Every slide approved in voiceover/review.json
