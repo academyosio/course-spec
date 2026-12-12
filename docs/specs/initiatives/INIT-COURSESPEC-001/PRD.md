@@ -105,6 +105,13 @@ Existing standards don't fill this gap. SCORM, IMS Common Cartridge, IMS QTI, an
 - Warnings help authors and agents write good courses: answer keys a learner can pass by pattern, slides without narration, overlong lessons, and missing translations.
 - The same checks are a Go library, so platforms validate on import with identical rules.
 
+### Narration
+
+- Narration is written for the ear. A published style guide says how, and the same guide drives both the checks and the agents that review narration.
+- A `coursespec narration <dir>` command finds what a listener can't follow or a TTS voice reads badly: overlong sentences, punctuation the ear can't hear, buried lists, symbols, and phrases from writing. It runs without network or model access.
+- What rules can't judge, whether a slide sounds like a person and whether a rewrite kept its facts, is checked by agents defined in the multi-agent-spec format, so the same team can run in Claude Code and other agent platforms.
+- A person makes the final ear check in the recording tool's review page before anything is recorded.
+
 ### Format
 
 - Every file is JSON, which agents write reliably and one schema covers. Long text, such as a course description, goes in Markdown files the manifests point to.

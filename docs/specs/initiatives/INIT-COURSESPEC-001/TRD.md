@@ -362,13 +362,49 @@ Warnings that help authors and agents:
 coursespec validate <dir>            check a course; non-zero exit on errors
 coursespec lessons <dir>             list sections, lessons, quizzes, and publish status
 coursespec schema [name]             print an embedded schema
+coursespec narration <dir>           check narration style; non-zero exit with --fail when there are findings
 ```
 
 `coursespec lessons` compares content fingerprints, so it doesn't see theme changes; see Content Fingerprint.
 
 Output is text by default and `--format json` for tools and agents.
 
-Given a directory without a course manifest, `validate` and `lessons` act on every course directory beneath it, skipping `.git`, `node_modules`, and `build/` directories.
+Given a directory without a course manifest, `validate`, `lessons` and `narration` act on every course directory beneath it, skipping `.git`, `node_modules`, and `build/` directories.
+
+## Narration Checks
+
+The `narration` package checks each slide's default-language narration as the deck package reads it, with
+`[PAUSE:ms]` directives removed. Translations are not checked: the rules are for English. Every finding is a warning;
+narration style never makes a course invalid.
+
+| Rule | Finds | Default |
+|---|---|---|
+| `long-sentence` | a sentence over the word limit | 25 words |
+| `long-slide` | a slide's narration over the word limit | 170 words |
+| `unspoken-punctuation` | `;` `(` `)` `[` `]` `/` `→` | on |
+| `colon-list` | a colon followed by a list of three or more | on |
+| `long-list` | four or more items in one sentence | on |
+| `symbol` | `$` `%` `&` `#` `@` `+` `=` `<` `>` | on |
+| `written-phrase` | phrases from writing: "the former", "the latter", "respectively", "as follows", "see below", "e.g.", "i.e.", "etc." | on |
+| `repeated-opener` | three sentences in a row starting with the same word | on |
+| `digits` | digits, which voices read inconsistently | off unless `--rules` names it |
+
+Sentences end at `.`, `!` or `?` followed by a space or the end, except after common abbreviations ("Dr.", "Mr.",
+"Mrs.", "St.", "Jr.", "Sr.", "vs.") and single capital initials ("B. Max Mehl").
+
+## Narration Agent Team
+
+`specs/` holds a narration team in the multi-agent-spec format, and `plugins/claude/` holds the Claude Code plugin
+assistantkit generates from it (`scripts/generate-plugins.sh`). The specs are the source; the plugin is never edited by
+hand.
+
+- `narration-writer` rewrites a slide's narration for the ear, following the style guide, without adding facts.
+- `narration-fact-checker` compares narration with its source, the course's article or the slide, and reports anything
+  added, any quiz-tested detail dropped, and any hedge or attribution changed in strength. Read-only.
+- `narration-ear-reviewer` reads each slide as a listener would and reports what sounds written. Read-only.
+- The `narration-fix` loop (VEAL) validates with `coursespec narration --fail` and the two reviewers, acts with the
+  writer, stops after three attempts, and escalates to a person.
+- The `narration-review` command runs the loop on a deck, and the `narration-style` skill carries the guide's rules.
 
 ## AcademyOS Course Sync
 
