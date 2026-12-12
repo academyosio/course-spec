@@ -24,6 +24,10 @@ Courses are course-spec directories (https://github.com/academyosio/course-spec)
 - Narration for the default language goes in each slide's `data-vo`; other
   languages go in deck/voiceover/transcript.json, with each slide entry's
   `id` equal to the slide's data-id.
+- Write narration for the ear, following
+  https://github.com/academyosio/course-spec/blob/main/docs/guides/narration-style.md.
+  Run `coursespec narration --format json <dir>` and fix its findings.
+  Never add a fact in narration that the course's source doesn't hold.
 - Decks load only local files by relative paths. No CDNs or web fonts.
 - Every quiz question needs an explanation. Vary where correct options sit,
   or set `shuffleOptions`.
