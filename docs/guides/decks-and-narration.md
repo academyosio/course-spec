@@ -100,7 +100,7 @@ language:
 
 ```json
 {
-  "ProductBuildersHQ": {"en-US": "Product Builders H Q"},
+  "PostgreSQL": {"en-US": "post gres Q L"},
   "OAuth": {"en-US": "oh auth"},
   "API": {"en-US": "A P I"}
 }
