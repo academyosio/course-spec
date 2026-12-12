@@ -1,0 +1,13 @@
+process = ['Find the course directory and the decks to review from the path', 'Run coursespec narration --format json', 'Run narration-fact-checker and narration-ear-reviewer in parallel', 'If either reports NO-GO or there are rule findings, run narration-writer on the flagged slides', 'Repeat the checks and reviews, at most three rounds', 'Run coursespec validate', 'Report the changes, anything left on purpose, and the listening step']
+
+[command]
+name = 'narration-review'
+description = "Check, review and fix a course's narration for the ear, then hand it over for listening"
+
+[[arguments]]
+name = 'path'
+type = 'string'
+required = true
+
+[content]
+instructions = "Review a course's narration so it sounds like a person talking and keeps its facts.\n\n`path` is a course directory, a section directory, or a deck file. With a course directory every deck is reviewed.\n\n## Steps\n\n1. Run `coursespec narration --format json <course dir>` for the rule findings.\n2. Run the `narration-fact-checker` and `narration-ear-reviewer` agents in parallel on the same decks.\n3. Give every finding to the `narration-writer` agent, which rewrites only the flagged slides' `data-vo`.\n4. Repeat steps 1 to 3 until the rules are clean and both reviewers report GO, or three rounds have run. After three,\n   stop and report what's left for a person to decide.\n5. Run `coursespec validate <course dir>` and fix any error the edits caused.\n6. Report each changed slide, old and new, and remind the person to listen: `vac html review <deck>`, then record with\n   `vac html video --require-review`.\n\nNever commit. Leave the changes for a person to review.\n\n## Usage\n\n```\n/course-narration:narration-review courses/my-course\n/course-narration:narration-review courses/my-course/sections/02-history/deck/index.html\n```"
