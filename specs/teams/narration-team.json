@@ -1,0 +1,54 @@
+{
+  "name": "course-narration",
+  "version": "0.1.0",
+  "description": "Reviews and rewrites course narration for the ear: deterministic checks, a fact check and an ear review in parallel, then a rewrite, looping until all pass or a person takes over.",
+  "agents": [
+    "narration-fact-checker",
+    "narration-ear-reviewer",
+    "narration-writer"
+  ],
+  "workflow": {
+    "type": "dag",
+    "steps": [
+      {
+        "name": "fact-check",
+        "agent": "narration-fact-checker",
+        "inputs": [
+          {"name": "course_dir", "type": "string", "required": true, "description": "The course directory"},
+          {"name": "deck", "type": "file", "description": "The deck to review; every deck when omitted"}
+        ],
+        "outputs": [
+          {"name": "fact_findings", "type": "array", "description": "Added, dropped or weakened facts, by slide"},
+          {"name": "fact_verdict", "type": "string", "description": "GO or NO-GO"}
+        ]
+      },
+      {
+        "name": "ear-review",
+        "agent": "narration-ear-reviewer",
+        "inputs": [
+          {"name": "course_dir", "type": "string", "required": true, "description": "The course directory"},
+          {"name": "deck", "type": "file", "description": "The deck to review; every deck when omitted"}
+        ],
+        "outputs": [
+          {"name": "rule_findings", "type": "array", "description": "coursespec narration findings"},
+          {"name": "ear_findings", "type": "array", "description": "Sentences that sound written, with spoken versions"},
+          {"name": "ear_verdict", "type": "string", "description": "GO or NO-GO"}
+        ]
+      },
+      {
+        "name": "rewrite",
+        "loop": "narration-fix",
+        "depends_on": ["fact-check", "ear-review"],
+        "inputs": [
+          {"name": "fact_findings", "type": "array", "from": "fact-check.fact_findings"},
+          {"name": "rule_findings", "type": "array", "from": "ear-review.rule_findings"},
+          {"name": "ear_findings", "type": "array", "from": "ear-review.ear_findings"}
+        ],
+        "outputs": [
+          {"name": "changes", "type": "array", "description": "Each changed slide's old and new narration"},
+          {"name": "left_on_purpose", "type": "array", "description": "Findings not fixed, with reasons"}
+        ]
+      }
+    ]
+  }
+}
