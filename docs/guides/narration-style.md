@@ -99,6 +99,8 @@ coursespec narration <dir> --skip symbol        leave out a rule
 | `symbol` | `$` `%` `&` `#` `@` `+` `=` `<` `>` |
 | `written-phrase` | "the former", "the latter", "respectively", "as follows", "see below", "e.g.", "i.e.", "etc." |
 | `repeated-opener` | three sentences in a row starting with the same word |
+| `slide-copy` | a run of five or more words repeated from the slide, at least three of them ordinary words, so a shared name alone isn't one (rule 10) |
+| `slide-bullets` | narration that covers every bullet, two or more, in the slide's order (rule 10); off by default, since a story told in time order can do that and still sound natural |
 | `digits` | digits, which voices read inconsistently; off by default |
 
 Narration findings are warnings. They never make a course invalid, so `coursespec validate` doesn't report them.

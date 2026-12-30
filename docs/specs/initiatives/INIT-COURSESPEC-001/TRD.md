@@ -374,7 +374,8 @@ Given a directory without a course manifest, `validate`, `lessons` and `narratio
 ## Narration Checks
 
 The `narration` package checks each slide's default-language narration as the deck package reads it, with
-`[PAUSE:ms]` directives removed. Translations are not checked: the rules are for English. Every finding is a warning;
+`[PAUSE:ms]` directives removed. The two slide rules also read the slide's HTML, to compare the narration with what the
+learner sees. Translations are not checked: the rules are for English. Every finding is a warning;
 narration style never makes a course invalid.
 
 | Rule | Finds | Default |
@@ -387,6 +388,8 @@ narration style never makes a course invalid.
 | `symbol` | `$` `%` `&` `#` `@` `+` `=` `<` `>` | on |
 | `written-phrase` | phrases from writing: "the former", "the latter", "respectively", "as follows", "see below", "e.g.", "i.e.", "etc." | on |
 | `repeated-opener` | three sentences in a row starting with the same word | on |
+| `slide-copy` | a run of five or more words repeated from the slide's visible text (speaker notes, scripts and styles left out), at least three of them lowercase words other than stop words | on |
+| `slide-bullets` | narration that speaks every bullet, two or more, in the slide's order: each bullet is spoken when half its key words appear after the previous bullet's place | off unless `--rules` names it |
 | `digits` | digits, which voices read inconsistently | off unless `--rules` names it |
 
 Sentences end at `.`, `!` or `?` followed by a space or the end, except after common abbreviations ("Dr.", "Mr.",
