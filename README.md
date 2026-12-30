@@ -35,12 +35,10 @@ agents.
 Narration is written for the ear: see
 [Writing Narration](docs/guides/narration-style.md) for the rules and the
 review process. `coursespec narration` runs the checks a program can make.
-For the rest, `specs/` defines a narration agent team in the
-[multi-agent-spec](https://github.com/plexusone/multi-agent-spec) format: a
-writer, a fact checker and an ear reviewer in a fix loop. `plugins/claude/`
-is the Claude Code plugin generated from it with
-[assistantkit](https://github.com/plexusone/assistantkit)
-(`scripts/generate-plugins.sh`); run `/course-narration:narration-review <dir>`.
+For the rest, the narration agents in
+[agent-team-course](https://github.com/academyosio/agent-team-course), a
+writer, a fact checker, an ear reviewer and a slide reviewer in a fix loop,
+review what a program can't judge; run `/narration-review <dir>`.
 
 Each finding names the file, a JSON pointer or slide, the problem, and a fix:
 

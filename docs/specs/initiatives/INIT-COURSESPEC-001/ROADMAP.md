@@ -63,7 +63,7 @@ commits implementing one carry the trailer `Refs: RMI-COURSESPEC-<NNN>`.
 - [x] `RMI-COURSESPEC-024` `narration` package: deterministic style checks on each slide's narration, each finding with a rule, the sentence, and a fix
 - [x] `RMI-COURSESPEC-025` `coursespec narration <dir>`: text and JSON output, rule selection and thresholds, and a non-zero exit with `--fail`
   - Depends on: `RMI-COURSESPEC-024`
-- [x] `RMI-COURSESPEC-026` Narration agent team in the multi-agent-spec format under `specs/`: a writer, a fact checker and an ear reviewer, a VEAL loop gated on the deterministic checks, a command, and a skill
+- [x] `RMI-COURSESPEC-026` Narration agent team in the multi-agent-spec format: a writer, a fact checker and an ear reviewer, a VEAL loop gated on the deterministic checks, a command, and a skill; maintained in agent-team-course
   - Depends on: `RMI-COURSESPEC-023`, `RMI-COURSESPEC-025`
-- [x] `RMI-COURSESPEC-027` Claude Code plugin generated from `specs/` with assistantkit into `plugins/claude/`
+- [x] `RMI-COURSESPEC-027` Claude Code plugin generated from the team's specs with assistantkit; generated in agent-team-course
   - Depends on: `RMI-COURSESPEC-026`

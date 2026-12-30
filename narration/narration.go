@@ -2,7 +2,7 @@
 // a text-to-speech voice reads badly. The checks are deterministic and need
 // no network or model access. They implement the rules in
 // docs/guides/narration-style.md that a program can judge; the narration
-// agent team in specs/ reviews the rest.
+// agents in github.com/academyosio/agent-team-course review the rest.
 package narration
 
 import (
