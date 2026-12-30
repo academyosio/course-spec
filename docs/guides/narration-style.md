@@ -29,6 +29,11 @@ can't judge, then a person listening. See [Review process](#review-process).
 9. **Signpost like a speaker.** "Let's start with the puzzle in the name." "Now for the copies." "So how do you tell
    them apart?" One signpost per lesson is plenty.
 10. **Don't read the slide.** The slide shows the dates, figures and names. The narration tells the story around them.
+    Narration reads the slide when it recites the bullets in the slide's order and words with nothing joining them,
+    opens on the kicker or heading as a fragment ("Eighteen fifty-eight: the first cable."), speaks the slide's
+    shorthand (verbless items, initials, dates the listener doesn't need), never points to the picture that carries
+    the point, or ends on a list item instead of a payoff, a question or a bridge to the next slide. Point to the
+    picture when it carries the point, not on every slide.
 11. **Write numbers and symbols the way they should be said,** when the voice might misread them: "P C G S", "fifty
     percent", "eighteen oh four" for a year, "HK ten thirty-one" for a catalog number. Keep the written form on the
     slide. Prices and counts stay exact.
@@ -54,21 +59,24 @@ can't judge, then a person listening. See [Review process](#review-process).
 
 ## Review process
 
-Each slide's narration passes four checks before it's recorded.
+Each slide's narration passes five checks before it's recorded.
 
 1. **Rules.** `coursespec narration <dir>` finds overlong sentences and slides, punctuation the ear can't hear, buried
    lists, symbols, and phrases from writing. Fix every finding, or leave it on purpose.
 2. **Fact check.** The `narration-fact-checker` agent, or a second person, compares the narration with its source and
    confirms that only the wording changed: nothing added, no quiz-tested detail dropped, no hedge firmed up.
-3. **Ear review.** The `narration-ear-reviewer` agent reads each slide as a listener would and flags what still sounds
-   written.
-4. **Listening.** A person plays each slide in the recording tool's review page (`vac html review`) and approves it,
+3. **Ear review.** The `narration-ear-reviewer` agent reads each lesson as a listener would, without the slides, and
+   flags what still sounds written.
+4. **Slide review.** The `narration-slide-reviewer` agent reads each slide's narration with the slide in view and flags
+   narration that reads the slide aloud instead of talking to it.
+5. **Listening.** A person plays each slide in the recording tool's review page (`vac html review`) and approves it,
    or requests changes with a note starting `ear:` for stilted wording or `name:` for a mispronounced name. Record with
    `vac html video --require-review`, so nothing unapproved is recorded.
 
-Steps 1 to 3 run together as the `narration-fix` loop in the narration agent team: the rules and the two reviewers
-validate, the `narration-writer` fixes what they find, and after three attempts the loop hands over to a person. In
-Claude Code, install the plugin from `plugins/claude/` and run `/narration-review <deck>`.
+Steps 1 to 4 run together as the `narration-fix` loop in
+[agent-team-course](https://github.com/academyosio/agent-team-course): the rules and the three reviewers validate, the
+`narration-writer` fixes what they find, and after three attempts the loop hands over to a person. In Claude Code,
+install the team with `make install` in that repository and run `/narration-review <deck>`.
 
 ## Checks
 
