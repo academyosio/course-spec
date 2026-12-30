@@ -26,13 +26,14 @@ const (
 	WrittenPhrase       = "written-phrase"
 	RepeatedOpener      = "repeated-opener"
 	Digits              = "digits"
+	// SlideCopy and SlideBullets, in slide.go, compare narration with its slide.
 )
 
 // AllRules lists every rule, in report order.
-var AllRules = []string{LongSentence, LongSlide, UnspokenPunctuation, ColonList, LongList, Symbol, WrittenPhrase, RepeatedOpener, Digits}
+var AllRules = []string{LongSentence, LongSlide, UnspokenPunctuation, ColonList, LongList, Symbol, WrittenPhrase, RepeatedOpener, SlideCopy, SlideBullets, Digits}
 
 // DefaultRules are the rules on unless Options says otherwise.
-var DefaultRules = []string{LongSentence, LongSlide, UnspokenPunctuation, ColonList, LongList, Symbol, WrittenPhrase, RepeatedOpener}
+var DefaultRules = []string{LongSentence, LongSlide, UnspokenPunctuation, ColonList, LongList, Symbol, WrittenPhrase, RepeatedOpener, SlideCopy}
 
 // Default limits.
 const (
@@ -47,7 +48,7 @@ type Options struct {
 	MaxWords int
 	// MaxSlideWords is the longest slide narration allowed, in words.
 	MaxSlideWords int
-	// Rules adds rules that are off by default, such as Digits.
+	// Rules adds rules that are off by default, such as Digits and SlideBullets.
 	Rules []string
 	// Skip turns rules off.
 	Skip []string
@@ -104,11 +105,13 @@ func (o Options) maxSlideWords() int {
 	return DefaultMaxSlideWords
 }
 
-// CheckDeck checks the default-language narration of every slide in d.
+// CheckDeck checks the default-language narration of every slide in d,
+// including the slide rules, which compare narration with its slide.
 func CheckDeck(d *deck.Deck, o Options) []Finding {
 	var fs []Finding
 	for _, sl := range d.Slides {
 		fs = append(fs, Check(sl.ID, sl.Narration, o)...)
+		fs = append(fs, checkSlide(sl, o)...)
 	}
 	return fs
 }
