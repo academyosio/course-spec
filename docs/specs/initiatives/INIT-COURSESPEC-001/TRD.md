@@ -398,6 +398,70 @@ narration style never makes a course invalid.
 Sentences end at `.`, `!` or `?` followed by a space or the end, except after common abbreviations ("Dr.", "Mr.",
 "Mrs.", "St.", "Jr.", "Sr.", "vs.") and single capital initials ("B. Max Mehl").
 
+## Narration Cues
+
+A list slide often keeps its bullets on screen while the narration spends twenty seconds or more on each. Learners
+then either stop looking at the slide or search it for the item being spoken. A cue ties the two together: the item
+being spoken is emphasised while it is spoken. This is signaling, in the multimedia-learning sense: a cue that
+connects what is heard with what is seen, so attention isn't spent finding it.
+
+### Format
+
+- A slide element that can be cued carries `data-cue="<name>"`, a name unique within its slide, such as a list item
+  (`<li data-cue="owners">`).
+- Narration marks where an item becomes current with `[CUE:<name>]`, and where no item is current with `[CUE]`. An
+  item stays current until the next cue or the end of the slide.
+- Cues are directives, like `[PAUSE:ms]`: they are not spoken, are stripped before the narration is checked or sent to
+  a voice, and don't change the narration fingerprint.
+
+```html
+<li data-cue="log">Log kept nightly, 1858 to 1891</li>
+...
+data-vo="… [CUE:log] For more than thirty years she wrote in her log every night. …"
+```
+
+The deck package reports, for each slide, its cues in order with each one's word offset in the normalized narration.
+Players and recording tools map offsets to time: a recording from the voice's word timings, a live browser voice from
+its word-boundary events.
+
+### Validation
+
+| Check | Severity |
+|---|---|
+| A cue names no `data-cue` element on its slide | error |
+| Two elements on a slide share a `data-cue` name | error |
+| A `data-cue` element is never cued | warning |
+| The same name is cued twice in a row | warning |
+
+Narration rules (warnings, as the other narration rules):
+
+| Rule | Finds | Default |
+|---|---|---|
+| `long-cue` | more than about 60 words (`--max-cue-words`) spoken while one item is current: around 25 seconds, long enough that learners stop looking at the slide | on |
+| `uncued-list` | narration that walks two or more bullets in the slide's order, as `slide-bullets` finds, on a slide with no cues | off unless `--rules` names it |
+
+`long-cue` answers the question a cue raises: if one item holds the screen for half a minute, emphasis alone won't
+keep the learner with the slide. Shorten what is said about it, or split the slide.
+
+### Presentation
+
+The player and the recording tool apply the same classes, so a deck styles emphasis once, in its theme:
+
+- The current item gets `cue-current`; its cued siblings get `cue-other`. With no current item, neither class is set.
+- Emphasis, never reveal: every item stays visible, so learners can read ahead and look back.
+- Emphasis is a change of weight or an accent beside the item, with the others slightly dimmed; not movement or
+  flashing. Under `prefers-reduced-motion`, changes apply without transition.
+- The cue is never the only signal: the narration names the item it is about.
+
+When to cue: slides whose narration takes a list's items one at a time, in order. Not story slides, and not every
+slide: emphasis that is always moving stops meaning anything.
+
+### Recordings
+
+`recordings.json` gives each slide's cues with their start times, measured from the slide's start, from the voice's
+word timings. A recording made before cues were added is still current (fingerprints ignore cues) but has no cue
+times; the report says so, and re-recording adds them.
+
 ## Narration Agent Team
 
 The narration agents are maintained in [agent-team-course](https://github.com/academyosio/agent-team-course), with

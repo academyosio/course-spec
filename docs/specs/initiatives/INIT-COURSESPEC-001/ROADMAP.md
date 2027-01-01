@@ -67,3 +67,17 @@ commits implementing one carry the trailer `Refs: RMI-COURSESPEC-<NNN>`.
   - Depends on: `RMI-COURSESPEC-023`, `RMI-COURSESPEC-025`
 - [x] `RMI-COURSESPEC-027` Claude Code plugin generated from the team's specs with assistantkit; generated in agent-team-course
   - Depends on: `RMI-COURSESPEC-026`
+
+## Phase 6 — Narration Cues
+
+**Theme:** On a list slide, the item being spoken is emphasised as it is spoken, in the recording and in the player alike, so the learner never has to search the slide for it.
+
+- [ ] `RMI-COURSESPEC-028` Cue directives: `[CUE:name]` in narration marks where the item with `data-cue="name"` becomes current, and `[CUE]` clears it; the deck package strips cues from the spoken text, as it does `[PAUSE:ms]`, and reports each cue's place in the narration
+- [ ] `RMI-COURSESPEC-029` Cue validation: each cue names a `data-cue` element on its own slide, names are unique within a slide, and cues appear in narration order; fingerprints ignore cues, so adding them leaves a recording current only if the words are unchanged
+  - Depends on: `RMI-COURSESPEC-028`
+- [ ] `RMI-COURSESPEC-030` Cue narration rules: `long-cue` reports an item spoken over for more than about 60 words, where learners stop looking at the slide; `uncued-list`, off by default, reports a slide whose narration walks its bullets in order without cues
+  - Depends on: `RMI-COURSESPEC-028`
+- [ ] `RMI-COURSESPEC-031` Cue timing in recordings: `recordings.json` gives each cue's start time on its slide, from the voice's word timings, so a player of recorded narration emphasises items on time
+  - Depends on: `RMI-COURSESPEC-028`, `RMI-COURSESPEC-020`
+- [ ] `RMI-COURSESPEC-032` Cue presentation contract and guide: the current item gets the class `cue-current` and its siblings `cue-other`; emphasis, never reveal; reduced motion honoured; when to cue, in the narration style guide and the decks guide
+  - Depends on: `RMI-COURSESPEC-028`
