@@ -28,10 +28,13 @@ can't judge, then a person listening. See [Review process](#review-process).
    otherwise be confused. The slide can show the full name.
 8. **No more than three items in a spoken list,** and none buried mid-sentence. Break longer lists into sentences.
 9. **Signpost like a speaker.** "Let's start with the puzzle in the name." "Now for the copies." "So how do you tell
-   them apart?" One signpost per lesson is plenty.
+   them apart?" One signpost per lesson is plenty. A signpost is a whole sentence. A bare question of a few words
+   between statements ("Who did it?") sounds like a heading read aloud: fold it into its answer ("As for who did it,
+   P C G S names Theodore Eckfeldt").
 10. **Don't read the slide.** The slide shows the dates, figures and names. The narration tells the story around them.
     Narration reads the slide when it recites the bullets in the slide's order and words with nothing joining them,
-    opens on the kicker or heading as a fragment ("Eighteen fifty-eight: the first cable."), speaks the slide's
+    speaks the kicker, heading or title as a fragment or opens on it ("Eighteen fifty-eight: the first cable."),
+    lesson cards included, speaks the slide's
     shorthand (verbless items, initials, dates the listener doesn't need), never points to the picture that carries
     the point, or ends on a list item instead of a payoff, a question or a bridge to the next slide. Point to the
     picture when it carries the point, not on every slide.
@@ -101,6 +104,8 @@ coursespec narration <dir> --skip symbol        leave out a rule
 | `written-phrase` | "the former", "the latter", "respectively", "as follows", "see below", "e.g.", "i.e.", "etc." |
 | `repeated-opener` | three sentences in a row starting with the same word |
 | `initial` | an initial spoken in a name, leading or middle: "A. Loudon Snowden", "Jacob B. Eckfeldt", "R A McClure" (rule 7) |
+| `short-question` | a question of four words or fewer as its own sentence, such as "Who did it?" (rule 9) |
+| `slide-heading` | a sentence that is only one of the slide's headings, its kicker or its title, or opens on one and a colon (rule 10) |
 | `slide-copy` | a run of five or more words repeated from the slide, at least three of them ordinary words, so a shared name alone isn't one (rule 10) |
 | `slide-bullets` | narration that covers every bullet, two or more, in the slide's order (rule 10); off by default, since a story told in time order can do that and still sound natural |
 | `digits` | digits, which voices read inconsistently; off by default |

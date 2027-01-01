@@ -25,6 +25,10 @@ const (
 	// in the slide's order. A story told in time order can do that and
 	// still sound natural, so the rule is off by default.
 	SlideBullets = "slide-bullets"
+	// SlideHeading finds a sentence that is only one of the slide's
+	// headings, its kicker or its title, spoken as a fragment ("The first
+	// keeper."), or that opens on one and a colon ("The first keeper: …").
+	SlideHeading = "slide-heading"
 )
 
 // minCopyWords is the shortest run SlideCopy reports, and minCopyOrdinary
@@ -49,8 +53,9 @@ func init() {
 
 // slideText is what a learner reads on a slide: its text, and each bullet's.
 type slideText struct {
-	all     string
-	bullets []string
+	all      string
+	bullets  []string
+	headings []string
 }
 
 // readSlide collects a slide's visible text. Speaker notes, scripts and
@@ -67,6 +72,12 @@ func readSlide(h []byte) slideText {
 	var walk func(n *html.Node, li *strings.Builder)
 	walk = func(n *html.Node, li *strings.Builder) {
 		if n.Type == html.ElementNode {
+			if t := attr(n, "data-title"); t != "" {
+				st.headings = append(st.headings, t)
+			}
+			if isHeading(n) {
+				st.headings = append(st.headings, strings.Join(strings.Fields(nodeText(n)), " "))
+			}
 			switch n.DataAtom {
 			case atom.Script, atom.Style, atom.Template, atom.Aside:
 				return
@@ -103,7 +114,7 @@ func readSlide(h []byte) slideText {
 // checkSlide runs the slide rules on one slide.
 func checkSlide(sl deck.Slide, o Options) []Finding {
 	text := strings.TrimSpace(sl.Narration)
-	if text == "" || len(sl.HTML) == 0 || (!o.enabled(SlideCopy) && !o.enabled(SlideBullets)) {
+	if text == "" || len(sl.HTML) == 0 || (!o.enabled(SlideCopy) && !o.enabled(SlideBullets) && !o.enabled(SlideHeading)) {
 		return nil
 	}
 	st := readSlide(sl.HTML)
@@ -113,6 +124,15 @@ func checkSlide(sl deck.Slide, o Options) []Finding {
 			fs = append(fs, Finding{Rule: SlideCopy, Slide: sl.ID,
 				Message: fmt.Sprintf("repeats the slide word for word: %q", run),
 				Fix:     "tell the story the slide summarizes in your own words; keep word for word only terms a quiz tests"})
+		}
+	}
+	if o.enabled(SlideHeading) {
+		for _, s := range Sentences(text) {
+			if h := spokenHeading(s, st.headings); h != "" {
+				fs = append(fs, Finding{Rule: SlideHeading, Slide: sl.ID, Sentence: s,
+					Message: fmt.Sprintf("speaks the slide's heading %q as a fragment", h),
+					Fix:     "start with the story instead: the learner reads the heading, so say what it's about in a full sentence"})
+			}
 		}
 	}
 	if o.enabled(SlideBullets) && len(st.bullets) >= 2 && inOrder(text, st.bullets) {
@@ -201,4 +221,60 @@ func inOrder(narration string, bullets []string) bool {
 		last = first
 	}
 	return true
+}
+
+// isHeading reports an element the learner reads as a heading: h1 to h6, or
+// an element with the class kicker.
+func isHeading(n *html.Node) bool {
+	switch n.DataAtom {
+	case atom.H1, atom.H2, atom.H3, atom.H4, atom.H5, atom.H6:
+		return true
+	}
+	return slices.Contains(strings.Fields(attr(n, "class")), "kicker")
+}
+
+func attr(n *html.Node, key string) string {
+	for _, a := range n.Attr {
+		if a.Key == key {
+			return a.Val
+		}
+	}
+	return ""
+}
+
+// nodeText is the text inside n.
+func nodeText(n *html.Node) string {
+	var b strings.Builder
+	var walk func(*html.Node)
+	walk = func(n *html.Node) {
+		if n.Type == html.TextNode {
+			b.WriteString(n.Data)
+			b.WriteByte(' ')
+		}
+		for c := n.FirstChild; c != nil; c = c.NextSibling {
+			walk(c)
+		}
+	}
+	walk(n)
+	return b.String()
+}
+
+// spokenHeading returns the heading a sentence speaks as a fragment: the
+// sentence is the heading, or opens on it and a colon. Words are compared
+// without case or punctuation. Headings of one word are left out, since
+// one word alone isn't a fragment a listener notices.
+func spokenHeading(sentence string, headings []string) string {
+	words := func(s string) string { return strings.ToLower(strings.Join(wordRE.FindAllString(s, -1), " ")) }
+	whole := words(sentence)
+	head, _, colon := strings.Cut(sentence, ":")
+	for _, h := range headings {
+		hw := words(h)
+		if len(strings.Fields(hw)) < 2 {
+			continue
+		}
+		if whole == hw || (colon && words(head) == hw) {
+			return h
+		}
+	}
+	return ""
 }

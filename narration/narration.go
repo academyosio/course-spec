@@ -26,15 +26,16 @@ const (
 	WrittenPhrase       = "written-phrase"
 	RepeatedOpener      = "repeated-opener"
 	Initial             = "initial"
+	ShortQuestion       = "short-question"
 	Digits              = "digits"
 	// SlideCopy and SlideBullets, in slide.go, compare narration with its slide.
 )
 
 // AllRules lists every rule, in report order.
-var AllRules = []string{LongSentence, LongSlide, UnspokenPunctuation, ColonList, LongList, Symbol, WrittenPhrase, RepeatedOpener, Initial, SlideCopy, SlideBullets, Digits}
+var AllRules = []string{LongSentence, LongSlide, UnspokenPunctuation, ColonList, LongList, Symbol, WrittenPhrase, RepeatedOpener, Initial, ShortQuestion, SlideHeading, SlideCopy, SlideBullets, Digits}
 
 // DefaultRules are the rules on unless Options says otherwise.
-var DefaultRules = []string{LongSentence, LongSlide, UnspokenPunctuation, ColonList, LongList, Symbol, WrittenPhrase, RepeatedOpener, Initial, SlideCopy}
+var DefaultRules = []string{LongSentence, LongSlide, UnspokenPunctuation, ColonList, LongList, Symbol, WrittenPhrase, RepeatedOpener, Initial, ShortQuestion, SlideHeading, SlideCopy}
 
 // Default limits.
 const (
@@ -158,6 +159,10 @@ func Check(slide, text string, o Options) []Finding {
 		for _, n := range initials(s) {
 			add(Initial, s, fmt.Sprintf("an initial in a name: %q", n.said),
 				fmt.Sprintf("leave the initial out: %q", n.without))
+		}
+		if isShortQuestion(s) {
+			add(ShortQuestion, s, fmt.Sprintf("a short question on its own sounds like a heading read aloud: %q", s),
+				"fold the question into its answer, as a person would (\"As for who did it, …\"), or ask it within a longer sentence")
 		}
 		if strings.ContainsFunc(s, unicode.IsDigit) {
 			add(Digits, s, "digits, which voices read inconsistently", "write the number the way it should be said")
@@ -402,4 +407,15 @@ func isLabel(w string) bool {
 // trimName drops punctuation that ends the sentence or clause after a name.
 func trimName(s string) string {
 	return strings.TrimRight(s, `,.;:!?"'”’)`)
+}
+
+// maxShortQuestion is the most words a ShortQuestion has.
+const maxShortQuestion = 4
+
+// isShortQuestion reports a question of maxShortQuestion words or fewer
+// standing as its own sentence, such as "Who did it?". Spoken between
+// statements, it sounds like a heading read aloud.
+func isShortQuestion(s string) bool {
+	t := strings.TrimRight(s, `"'”’)`)
+	return strings.HasSuffix(t, "?") && countWords(t) <= maxShortQuestion
 }

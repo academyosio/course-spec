@@ -100,3 +100,31 @@ func TestCopiedRuns(t *testing.T) {
 		t.Fatalf("copiedRuns = %q", runs)
 	}
 }
+
+func TestSlideHeading(t *testing.T) {
+	for _, tt := range []struct {
+		narration string
+		want      bool
+	}{
+		{"The first keeper. Ellen Marsh was appointed in eighteen fifty-eight.", true},
+		{"The first keeper: Ellen Marsh, appointed in eighteen fifty-eight.", true},
+		{"The light's first keeper was Ellen Marsh, appointed in eighteen fifty-eight.", false},
+		// A one-word kicker alone isn't a fragment the rule reports.
+		{"Eighteen fifty-eight. Ellen Marsh was appointed.", false},
+	} {
+		got := slices.Contains(rules(checkKeeper(t, tt.narration, Options{})), SlideHeading)
+		if got != tt.want {
+			t.Errorf("%q: slide-heading reported = %v, want %v", tt.narration, got, tt.want)
+		}
+	}
+}
+
+func TestSlideHeadingFromTitle(t *testing.T) {
+	d, err := deck.Parse(strings.NewReader(`<section class="slide" data-id="next" data-title="What Comes Next" data-vo="What comes next. The final assessment."><h2>Up next</h2></section>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := rules(CheckDeck(d, Options{})); !slices.Contains(got, SlideHeading) {
+		t.Fatalf("rules = %v, want %s", got, SlideHeading)
+	}
+}

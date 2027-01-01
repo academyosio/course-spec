@@ -389,6 +389,8 @@ narration style never makes a course invalid.
 | `written-phrase` | phrases from writing: "the former", "the latter", "respectively", "as follows", "see below", "e.g.", "i.e.", "etc." | on |
 | `repeated-opener` | three sentences in a row starting with the same word | on |
 | `initial` | a name's initials: two or more with full stops before a name ("J. P. Lyman"), two without before a name ("R A McClure", but not "U S"), or one between two names ("Jacob B. Eckfeldt") or before two names ("A. Loudon Snowden"). A name is a capitalized word with a lowercase letter that isn't a stop word or a common sentence opener; a letter after a label such as "Reverse" isn't an initial, so a letter ending a sentence isn't reported | on |
+| `short-question` | a question of four words or fewer as its own sentence ("Who did it?") | on |
+| `slide-heading` | a sentence whose words, without case or punctuation, are one of the slide's headings (h1 to h6, an element with the class `kicker`, or `data-title`), or open on one and a colon; headings of one word are left out | on |
 | `slide-copy` | a run of five or more words repeated from the slide's visible text (speaker notes, scripts and styles left out), at least three of them lowercase words other than stop words | on |
 | `slide-bullets` | narration that speaks every bullet, two or more, in the slide's order: each bullet is spoken when half its key words appear after the previous bullet's place | off unless `--rules` names it |
 | `digits` | digits, which voices read inconsistently | off unless `--rules` names it |

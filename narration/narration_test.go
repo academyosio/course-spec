@@ -51,6 +51,7 @@ func TestCheckRules(t *testing.T) {
 		{"leading initial", "Heritage names A. Loudon Snowden, the Director's nephew.", Options{}, Initial},
 		{"middle initial", "It was signed by Jacob B. Eckfeldt.", Options{}, Initial},
 		{"initials without stops", "The last was R A McClure.", Options{}, Initial},
+		{"short question", "They used a new reverse die. Who did it? P C G S names Theodore Eckfeldt.", Options{}, ShortQuestion},
 		{"digits on request", "It was struck in 1834.", Options{Rules: []string{Digits}}, Digits},
 	}
 	for _, tt := range tests {
@@ -140,5 +141,18 @@ func TestInitials(t *testing.T) {
 				t.Fatalf("initials = %q, want %q", got, tt.want)
 			}
 		})
+	}
+}
+
+func TestShortQuestion(t *testing.T) {
+	for _, s := range []string{"Who did it?", "But which one?", "Why?", `"Who were they?"`} {
+		if !isShortQuestion(s) {
+			t.Errorf("%q not reported", s)
+		}
+	}
+	for _, s := range []string{"So how do you tell them apart?", "Who did it.", "As for who did it, P C G S names Eckfeldt."} {
+		if isShortQuestion(s) {
+			t.Errorf("%q reported", s)
+		}
 	}
 }
