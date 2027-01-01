@@ -27,15 +27,16 @@ const (
 	RepeatedOpener      = "repeated-opener"
 	Initial             = "initial"
 	ShortQuestion       = "short-question"
+	Abbreviation        = "abbreviation"
 	Digits              = "digits"
 	// SlideCopy and SlideBullets, in slide.go, compare narration with its slide.
 )
 
 // AllRules lists every rule, in report order.
-var AllRules = []string{LongSentence, LongSlide, UnspokenPunctuation, ColonList, LongList, Symbol, WrittenPhrase, RepeatedOpener, Initial, ShortQuestion, SlideHeading, SlideCopy, SlideBullets, Digits}
+var AllRules = []string{LongSentence, LongSlide, UnspokenPunctuation, ColonList, LongList, Symbol, WrittenPhrase, Abbreviation, RepeatedOpener, Initial, ShortQuestion, SlideHeading, SlideCopy, SlideBullets, Digits}
 
 // DefaultRules are the rules on unless Options says otherwise.
-var DefaultRules = []string{LongSentence, LongSlide, UnspokenPunctuation, ColonList, LongList, Symbol, WrittenPhrase, RepeatedOpener, Initial, ShortQuestion, SlideHeading, SlideCopy}
+var DefaultRules = []string{LongSentence, LongSlide, UnspokenPunctuation, ColonList, LongList, Symbol, WrittenPhrase, Abbreviation, RepeatedOpener, Initial, ShortQuestion, SlideHeading, SlideCopy}
 
 // Default limits.
 const (
@@ -156,6 +157,10 @@ func Check(slide, text string, o Options) []Finding {
 		if p := writtenPhrase(s); p != "" {
 			add(WrittenPhrase, s, fmt.Sprintf("%q reads like writing", p), "say it the way a person would")
 		}
+		for _, a := range abbreviationsIn(s) {
+			add(Abbreviation, s, fmt.Sprintf("an abbreviation a voice may read as written: %q", a.written),
+				fmt.Sprintf("write it out: %s", a.spoken))
+		}
 		for _, n := range initials(s) {
 			add(Initial, s, fmt.Sprintf("an initial in a name: %q", n.said),
 				fmt.Sprintf("leave the initial out: %q", n.without))
@@ -237,7 +242,65 @@ func firstWord(s string) string {
 	return strings.ToLower(strings.TrimFunc(f[0], func(r rune) bool { return !unicode.IsLetter(r) }))
 }
 
-var abbreviations = []string{"dr.", "mr.", "mrs.", "ms.", "st.", "jr.", "sr.", "vs.", "u.s."}
+// abbreviations don't end a sentence: titles and the like that come
+// before a name or another word.
+var abbreviations = []string{"dr.", "mr.", "mrs.", "ms.", "st.", "jr.", "sr.", "vs.", "u.s.",
+	"prof.", "rev.", "gen.", "col.", "capt.", "lt.", "sgt.", "gov.", "sen.", "rep.", "hon.", "mt.", "ft."}
+
+// spokenAbbreviations maps each abbreviation the abbreviation rule reports
+// to how it is said. Written phrases such as "e.g." and "etc." are the
+// written-phrase rule's.
+var spokenAbbreviations = map[string]string{
+	"Dr.": `"Doctor"`, "Mr.": `"Mister"`, "Mrs.": `"Missus"`, "Ms.": `the name without the title, or "Miss" or "Missus" as meant`,
+	"Messrs.": `"Messieurs", or name each`, "St.": `"Saint" or "Street"`, "Jr.": `"Junior"`, "Sr.": `"Senior"`,
+	"Prof.": `"Professor"`, "Rev.": `"Reverend"`, "Gen.": `"General"`, "Col.": `"Colonel"`, "Capt.": `"Captain"`,
+	"Lt.": `"Lieutenant"`, "Sgt.": `"Sergeant"`, "Gov.": `"Governor"`, "Sen.": `"Senator"`, "Rep.": `"Representative"`,
+	"Hon.": `"Honorable"`, "Mt.": `"Mount"`, "Ft.": `"Fort"`, "Co.": `"Company"`, "Inc.": `"Incorporated"`,
+	"Bros.": `"Brothers"`, "vs.": `"versus"`, "approx.": `"about"`,
+}
+
+// titles are abbreviations also written without a full stop, as in
+// British usage ("Dr Spiers"); without one they count only before a name.
+var titles = map[string]string{"Dr": "Dr.", "Mr": "Mr.", "Mrs": "Mrs.", "Ms": "Ms.", "St": "St."}
+
+// abbreviation is one found in a sentence: written as the narration has
+// it, and spoken as the fix suggests.
+type abbreviation struct {
+	written, spoken string
+}
+
+// abbreviationsIn finds abbreviations a voice may read letter by letter or
+// as written, each once.
+func abbreviationsIn(s string) []abbreviation {
+	var out []abbreviation
+	seen := map[string]bool{}
+	words := strings.Fields(s)
+	for i, w := range words {
+		t := strings.TrimLeft(w, `("'“‘`)
+		t = strings.TrimRight(t, `,;:"'”’)`)
+		key := t
+		if full, ok := titles[t]; ok {
+			if i+1 >= len(words) || !startsUpper(words[i+1]) {
+				continue
+			}
+			key = full
+		}
+		spoken, ok := spokenAbbreviations[key]
+		if !ok || seen[t] {
+			continue
+		}
+		seen[t] = true
+		out = append(out, abbreviation{written: t, spoken: spoken})
+	}
+	return out
+}
+
+func startsUpper(w string) bool {
+	for _, r := range w {
+		return unicode.IsUpper(r)
+	}
+	return false
+}
 
 // Sentences splits narration into sentences: each ends at ".", "!" or "?"
 // followed by a space or the end of the text, except after a common

@@ -387,6 +387,7 @@ narration style never makes a course invalid.
 | `long-list` | four or more items in one sentence | on |
 | `symbol` | `$` `%` `&` `#` `@` `+` `=` `<` `>` | on |
 | `written-phrase` | phrases from writing: "the former", "the latter", "respectively", "as follows", "see below", "e.g.", "i.e.", "etc." | on |
+| `abbreviation` | titles and other abbreviations, each with how it is said: "Dr.", "Mr.", "Mrs.", "Ms.", "Messrs.", "St.", "Jr.", "Sr.", "Prof.", "Rev.", "Gen.", "Col.", "Capt.", "Lt.", "Sgt.", "Gov.", "Sen.", "Rep.", "Hon.", "Mt.", "Ft.", "Co.", "Inc.", "Bros.", "vs.", "approx."; "Dr", "Mr", "Mrs", "Ms" and "St" without a full stop count before a capitalized word | on |
 | `repeated-opener` | three sentences in a row starting with the same word | on |
 | `initial` | a name's initials: two or more with full stops before a name ("J. P. Lyman"), two without before a name ("R A McClure", but not "U S"), or one between two names ("Jacob B. Eckfeldt") or before two names ("A. Loudon Snowden"). A name is a capitalized word with a lowercase letter that isn't a stop word or a common sentence opener; a letter after a label such as "Reverse" isn't an initial, so a letter ending a sentence isn't reported | on |
 | `short-question` | a question of four words or fewer as its own sentence ("Who did it?") | on |
@@ -396,7 +397,7 @@ narration style never makes a course invalid.
 | `digits` | digits, which voices read inconsistently | off unless `--rules` names it |
 
 Sentences end at `.`, `!` or `?` followed by a space or the end, except after common abbreviations ("Dr.", "Mr.",
-"Mrs.", "St.", "Jr.", "Sr.", "vs.") and single capital initials ("B. Max Mehl").
+"Mrs.", "St.", "Jr.", "Sr.", "vs.", and titles such as "Gen." and "Col.") and single capital initials ("B. Max Mehl").
 
 ## Narration Cues
 

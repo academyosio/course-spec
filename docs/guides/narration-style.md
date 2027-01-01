@@ -25,7 +25,9 @@ can't judge, then a person listening. See [Review process](#review-process).
 7. **Short names after the first mention.** Give the full name on the slide and a natural one in the narration ("a
    collector named Matthew Stickney"), then "Stickney". Don't speak initials, leading or middle: "Loudon Snowden",
    not "A. Loudon Snowden", and "Jacob Eckfeldt", not "Jacob B. Eckfeldt". Keep one only when two people would
-   otherwise be confused. The slide can show the full name.
+   otherwise be confused. The slide can show the full name. Spell out titles and other abbreviations: "Doctor
+   Charles Spiers", not "Dr. Charles Spiers", and "Mister", "Saint", "Company" and "versus" for "Mr.", "St.",
+   "Co." and "vs.". A voice may read an abbreviation as written.
 8. **No more than three items in a spoken list,** and none buried mid-sentence. Break longer lists into sentences.
 9. **Signpost like a speaker.** "Let's start with the puzzle in the name." "Now for the copies." "So how do you tell
    them apart?" One signpost per lesson is plenty. A signpost is a whole sentence. A bare question of a few words
@@ -102,6 +104,7 @@ coursespec narration <dir> --skip symbol        leave out a rule
 | `long-list` | four or more items in one sentence |
 | `symbol` | `$` `%` `&` `#` `@` `+` `=` `<` `>` |
 | `written-phrase` | "the former", "the latter", "respectively", "as follows", "see below", "e.g.", "i.e.", "etc." |
+| `abbreviation` | a title or other abbreviation a voice may read as written: "Dr.", "Mr.", "Mrs.", "St.", "Jr.", "Gen.", "Co.", "vs." (rule 7) |
 | `repeated-opener` | three sentences in a row starting with the same word |
 | `initial` | an initial spoken in a name, leading or middle: "A. Loudon Snowden", "Jacob B. Eckfeldt", "R A McClure" (rule 7) |
 | `short-question` | a question of four words or fewer as its own sentence, such as "Who did it?" (rule 9) |

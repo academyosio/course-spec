@@ -144,6 +144,32 @@ func TestInitials(t *testing.T) {
 	}
 }
 
+func TestAbbreviations(t *testing.T) {
+	for _, c := range []struct {
+		s    string
+		want []string
+	}{
+		{"A California collector, Dr. Charles Spiers, had it by eighteen sixty.", []string{"Dr."}},
+		{"It was the gem of Mr. Mickley's collection, and Mrs. Stickney kept it.", []string{"Mr.", "Mrs."}},
+		{"Dr Spiers had it.", []string{"Dr"}},
+		{"It went to Kach & Co. of Vienna, then to Chapman Bros.", []string{"Co.", "Bros."}},
+		{"Dr. Spiers and Dr. Calvert both had one.", []string{"Dr."}},
+		{"The coins sold in St. Louis, near Mt. Vernon.", []string{"St.", "Mt."}},
+		{"Doctor Charles Spiers had it.", nil},
+		{"The doctor in St Louis had it.", []string{"St"}},
+		{"He was a doctor, Dr by training only.", nil},
+		{"Its mint mark is small.", nil},
+	} {
+		var got []string
+		for _, a := range abbreviationsIn(c.s) {
+			got = append(got, a.written)
+		}
+		if !slices.Equal(got, c.want) {
+			t.Errorf("%q: got %q, want %q", c.s, got, c.want)
+		}
+	}
+}
+
 func TestShortQuestion(t *testing.T) {
 	for _, s := range []string{"Who did it?", "But which one?", "Why?", `"Who were they?"`} {
 		if !isShortQuestion(s) {
