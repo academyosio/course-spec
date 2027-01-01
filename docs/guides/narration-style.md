@@ -23,8 +23,9 @@ can't judge, then a person listening. See [Review process](#review-process).
    both sides of a dispute without announcing that you're doing so.
 6. **Contractions are welcome.** It's, didn't, that's, we'll.
 7. **Short names after the first mention.** Give the full name on the slide and a natural one in the narration ("a
-   collector named Matthew Stickney"), then "Stickney". Drop middle initials when spoken unless two people would be
-   confused.
+   collector named Matthew Stickney"), then "Stickney". Don't speak initials, leading or middle: "Loudon Snowden",
+   not "A. Loudon Snowden", and "Jacob Eckfeldt", not "Jacob B. Eckfeldt". Keep one only when two people would
+   otherwise be confused. The slide can show the full name.
 8. **No more than three items in a spoken list,** and none buried mid-sentence. Break longer lists into sentences.
 9. **Signpost like a speaker.** "Let's start with the puzzle in the name." "Now for the copies." "So how do you tell
    them apart?" One signpost per lesson is plenty.
@@ -62,7 +63,7 @@ can't judge, then a person listening. See [Review process](#review-process).
 Each slide's narration passes five checks before it's recorded.
 
 1. **Rules.** `coursespec narration <dir>` finds overlong sentences and slides, punctuation the ear can't hear, buried
-   lists, symbols, and phrases from writing. Fix every finding, or leave it on purpose.
+   lists, symbols, phrases from writing, and spoken initials. Fix every finding, or leave it on purpose.
 2. **Fact check.** The `narration-fact-checker` agent, or a second person, compares the narration with its source and
    confirms that only the wording changed: nothing added, no quiz-tested detail dropped, no hedge firmed up.
 3. **Ear review.** The `narration-ear-reviewer` agent reads each lesson as a listener would, without the slides, and
@@ -99,6 +100,7 @@ coursespec narration <dir> --skip symbol        leave out a rule
 | `symbol` | `$` `%` `&` `#` `@` `+` `=` `<` `>` |
 | `written-phrase` | "the former", "the latter", "respectively", "as follows", "see below", "e.g.", "i.e.", "etc." |
 | `repeated-opener` | three sentences in a row starting with the same word |
+| `initial` | an initial spoken in a name, leading or middle: "A. Loudon Snowden", "Jacob B. Eckfeldt", "R A McClure" (rule 7) |
 | `slide-copy` | a run of five or more words repeated from the slide, at least three of them ordinary words, so a shared name alone isn't one (rule 10) |
 | `slide-bullets` | narration that covers every bullet, two or more, in the slide's order (rule 10); off by default, since a story told in time order can do that and still sound natural |
 | `digits` | digits, which voices read inconsistently; off by default |

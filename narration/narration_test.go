@@ -48,6 +48,9 @@ func TestCheckRules(t *testing.T) {
 		{"symbol", "It sold for $750.", Options{}, Symbol},
 		{"written phrase", "Heritage and PCGS count four and seven respectively.", Options{}, WrittenPhrase},
 		{"repeated opener", "The first sold. The second sold. The third did not.", Options{}, RepeatedOpener},
+		{"leading initial", "Heritage names A. Loudon Snowden, the Director's nephew.", Options{}, Initial},
+		{"middle initial", "It was signed by Jacob B. Eckfeldt.", Options{}, Initial},
+		{"initials without stops", "The last was R A McClure.", Options{}, Initial},
 		{"digits on request", "It was struck in 1834.", Options{Rules: []string{Digits}}, Digits},
 	}
 	for _, tt := range tests {
@@ -99,5 +102,43 @@ func TestOptionsValidate(t *testing.T) {
 	}
 	if err := (Options{Skip: []string{"nope"}}).Validate(); err == nil {
 		t.Fatal("unknown rule accepted")
+	}
+}
+
+func TestInitials(t *testing.T) {
+	tests := []struct {
+		text string
+		want []initialName
+	}{
+		{"Heritage names A. Loudon Snowden, the Director's nephew.", []initialName{{"A. Loudon Snowden", "Loudon Snowden"}}},
+		{"It was signed by Jacob B. Eckfeldt.", []initialName{{"Jacob B. Eckfeldt", "Jacob Eckfeldt"}}},
+		{"The last was R A McClure.", []initialName{{"R A McClure", "McClure"}}},
+		{"Three signed: A. Loudon Snowden, Jacob B. Eckfeldt, and R A McClure.", []initialName{{"A. Loudon Snowden", "Loudon Snowden"}, {"Jacob B. Eckfeldt", "Jacob Eckfeldt"}, {"R A McClure", "McClure"}}},
+		{"B. Max Mehl named it in nineteen forty-one.", []initialName{{"B. Max Mehl", "Max Mehl"}}},
+		{"It came from E. Harrison Sanford's collection.", []initialName{{"E. Harrison Sanford's", "Harrison Sanford's"}}},
+		{"W. S. W. Ruschenberger carried it.", []initialName{{"W. S. W. Ruschenberger", "Ruschenberger"}}},
+		{"J. W. Haseltine sold it.", []initialName{{"J. W. Haseltine", "Haseltine"}}},
+		// Not initials in a name.
+		{"P C G S names Theodore Eckfeldt as the likely suspect.", nil},
+		{"A Mint officer struck it.", nil},
+		{"Then I Saw it too.", nil},
+		{"It sold at the U.S. Mint.", nil},
+		{"Class I and Class II look alike.", nil},
+		{"Plan B failed.", nil},
+		// A letter ending a sentence.
+		{"They named the dies X and Y. Reverse X struck Class One.", nil},
+		{"STATES stands further left on Reverse Y. Heritage and Stack's Bowers agree.", nil},
+		{"The electrotypes show Reverse Y. Here are the tops.", nil},
+		{"It was listed as H K eleven E. Since then it moved.", nil},
+		{"Third, N G C. The grading service agrees.", nil},
+		{"World War I. Then peace came.", nil},
+		{"The dies went to the U S Army in Manila.", nil},
+	}
+	for _, tt := range tests {
+		t.Run(tt.text, func(t *testing.T) {
+			if got := initials(tt.text); !slices.Equal(got, tt.want) {
+				t.Fatalf("initials = %q, want %q", got, tt.want)
+			}
+		})
 	}
 }

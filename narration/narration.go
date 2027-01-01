@@ -25,15 +25,16 @@ const (
 	Symbol              = "symbol"
 	WrittenPhrase       = "written-phrase"
 	RepeatedOpener      = "repeated-opener"
+	Initial             = "initial"
 	Digits              = "digits"
 	// SlideCopy and SlideBullets, in slide.go, compare narration with its slide.
 )
 
 // AllRules lists every rule, in report order.
-var AllRules = []string{LongSentence, LongSlide, UnspokenPunctuation, ColonList, LongList, Symbol, WrittenPhrase, RepeatedOpener, SlideCopy, SlideBullets, Digits}
+var AllRules = []string{LongSentence, LongSlide, UnspokenPunctuation, ColonList, LongList, Symbol, WrittenPhrase, RepeatedOpener, Initial, SlideCopy, SlideBullets, Digits}
 
 // DefaultRules are the rules on unless Options says otherwise.
-var DefaultRules = []string{LongSentence, LongSlide, UnspokenPunctuation, ColonList, LongList, Symbol, WrittenPhrase, RepeatedOpener, SlideCopy}
+var DefaultRules = []string{LongSentence, LongSlide, UnspokenPunctuation, ColonList, LongList, Symbol, WrittenPhrase, RepeatedOpener, Initial, SlideCopy}
 
 // Default limits.
 const (
@@ -154,6 +155,10 @@ func Check(slide, text string, o Options) []Finding {
 		if p := writtenPhrase(s); p != "" {
 			add(WrittenPhrase, s, fmt.Sprintf("%q reads like writing", p), "say it the way a person would")
 		}
+		for _, n := range initials(s) {
+			add(Initial, s, fmt.Sprintf("an initial in a name: %q", n.said),
+				fmt.Sprintf("leave the initial out: %q", n.without))
+		}
 		if strings.ContainsFunc(s, unicode.IsDigit) {
 			add(Digits, s, "digits, which voices read inconsistently", "write the number the way it should be said")
 		}
@@ -267,4 +272,134 @@ func endsSentence(w string) bool {
 	// A single capital initial, such as the "B." of "B. Max Mehl".
 	r := []rune(t)
 	return len(r) != 2 || !unicode.IsUpper(r[0])
+}
+
+// initialName is a name spoken with initials: said is how the narration
+// says it, such as "A. Loudon Snowden", and without is the name with its
+// initials left out, "Loudon Snowden".
+type initialName struct {
+	said, without string
+}
+
+// initials finds names spoken with initials. An initial is a capital
+// letter with or without a full stop: "A. Loudon Snowden", "Jacob B.
+// Eckfeldt", "R A McClure". It counts when the letters are a name's:
+//
+//   - two or more initials with full stops before a name ("J. P. Lyman");
+//   - two initials without them before a name ("R A McClure"), except "U S";
+//   - one initial between two names ("Jacob B. Eckfeldt"), or before two
+//     names ("A. Loudon Snowden").
+//
+// A capital letter and a full stop may also end a sentence ("named X and
+// Y. Reverse X struck…"), so a single initial needs names on both sides or
+// two names after it, and a name is never a word that opens sentences, such
+// as "Here" or "The", nor a label such as "Reverse" in "Reverse Y". A lone
+// "A" or "I" without a full stop is a word, and a run of three or more
+// letters without full stops is a spelled-out abbreviation ("P C G S").
+func initials(s string) []initialName {
+	words := strings.Fields(s)
+	name := func(k int) bool { return k >= 0 && k < len(words) && isNameWord(words[k]) }
+	var out []initialName
+	for i := 0; i < len(words); {
+		j, dots := i, 0
+		for j < len(words) {
+			d, ok := initialWord(words[j])
+			if !ok {
+				break
+			}
+			if d {
+				dots++
+			}
+			j++
+		}
+		n := j - i
+		if n == 0 {
+			i++
+			continue
+		}
+		before := name(i-1) && !isLabel(words[i-1])
+		twoAfter := name(j) && name(j+1)
+		var ok bool
+		switch {
+		case !name(j):
+		case n >= 2 && dots == n:
+			ok = true
+		case n == 2 && dots == 0:
+			ok = strings.Trim(strings.Join(words[i:j], " "), `"'“”‘’`) != "U S"
+		case n == 1:
+			ok = (dots == 1 || !isWordLetter(words[i])) && (before || twoAfter)
+		}
+		if ok {
+			from, to := i, j
+			if before && n == 1 {
+				from = i - 1
+			} else if twoAfter {
+				to = j + 1
+			}
+			said := words[from : to+1]
+			without := slices.Concat(words[from:i], words[j:to+1])
+			out = append(out, initialName{said: trimName(strings.Join(said, " ")), without: trimName(strings.Join(without, " "))})
+		}
+		i = j
+	}
+	return out
+}
+
+// initialWord reports whether w is an initial, and whether it has a full
+// stop. Quotation marks around it don't count.
+func initialWord(w string) (dotted, ok bool) {
+	r := []rune(strings.Trim(w, `"'“”‘’`))
+	switch {
+	case len(r) == 2 && unicode.IsUpper(r[0]) && r[1] == '.':
+		return true, true
+	case len(r) == 1 && unicode.IsUpper(r[0]):
+		return false, true
+	}
+	return false, false
+}
+
+// isWordLetter reports a capital letter that is also an English word.
+func isWordLetter(w string) bool {
+	t := strings.Trim(w, `"'“”‘’`)
+	return t == "A" || t == "I"
+}
+
+// isNameWord reports a capitalized word with a lowercase letter, such as
+// "Snowden" or "McClure", that isn't a word sentences open with.
+func isNameWord(w string) bool {
+	t := strings.Trim(w, `"'“”‘’,.;:!?)`)
+	r := []rune(t)
+	if len(r) < 2 || !unicode.IsUpper(r[0]) || !strings.ContainsFunc(string(r[1:]), unicode.IsLower) {
+		return false
+	}
+	lower := strings.ToLower(t)
+	return !stopWords[lower] && !openers[lower]
+}
+
+// openers are capitalized words that usually open a sentence rather than
+// name someone, beside the stop words.
+var openers = map[string]bool{}
+
+// labels are words a letter follows as a label, as in "Reverse Y".
+var labels = map[string]bool{}
+
+func init() {
+	for _, w := range strings.Fields(`after all also before both but each here how if in later next no not now on once one
+		so some still then though today two what when where while why yet`) {
+		openers[w] = true
+	}
+	for _, w := range strings.Fields(`appendix class die exhibit figure grade group letter lot model number obverse option
+		part plan plate reverse row section series type variety version`) {
+		labels[w] = true
+	}
+}
+
+// isLabel reports a word a letter follows as a label.
+func isLabel(w string) bool {
+	return labels[strings.ToLower(strings.Trim(w, `"'“”‘’`))]
+}
+
+// trimName drops punctuation that ends the sentence or clause after a name.
+func trimName(s string) string {
+	return strings.TrimRight(s, `,.;:!?"'”’)`)
 }
