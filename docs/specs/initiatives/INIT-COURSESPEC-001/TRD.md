@@ -362,13 +362,123 @@ Warnings that help authors and agents:
 coursespec validate <dir>            check a course; non-zero exit on errors
 coursespec lessons <dir>             list sections, lessons, quizzes, and publish status
 coursespec schema [name]             print an embedded schema
+coursespec narration <dir>           check narration style; non-zero exit with --fail when there are findings
 ```
 
 `coursespec lessons` compares content fingerprints, so it doesn't see theme changes; see Content Fingerprint.
 
 Output is text by default and `--format json` for tools and agents.
 
-Given a directory without a course manifest, `validate` and `lessons` act on every course directory beneath it, skipping `.git`, `node_modules`, and `build/` directories.
+Given a directory without a course manifest, `validate`, `lessons` and `narration` act on every course directory beneath it, skipping `.git`, `node_modules`, and `build/` directories.
+
+## Narration Checks
+
+The `narration` package checks each slide's default-language narration as the deck package reads it, with
+`[PAUSE:ms]` directives removed. The two slide rules also read the slide's HTML, to compare the narration with what the
+learner sees. Translations are not checked: the rules are for English. Every finding is a warning;
+narration style never makes a course invalid.
+
+| Rule | Finds | Default |
+|---|---|---|
+| `long-sentence` | a sentence over the word limit | 25 words |
+| `long-slide` | a slide's narration over the word limit | 170 words |
+| `unspoken-punctuation` | `;` `(` `)` `[` `]` `/` `→` | on |
+| `colon-list` | a colon followed by a list of three or more | on |
+| `long-list` | four or more items in one sentence | on |
+| `symbol` | `$` `%` `&` `#` `@` `+` `=` `<` `>` | on |
+| `written-phrase` | phrases from writing: "the former", "the latter", "respectively", "as follows", "see below", "e.g.", "i.e.", "etc." | on |
+| `abbreviation` | titles and other abbreviations, each with how it is said: "Dr.", "Mr.", "Mrs.", "Ms.", "Messrs.", "St.", "Jr.", "Sr.", "Prof.", "Rev.", "Gen.", "Col.", "Capt.", "Lt.", "Sgt.", "Gov.", "Sen.", "Rep.", "Hon.", "Mt.", "Ft.", "Co.", "Inc.", "Bros.", "vs.", "approx."; "Dr", "Mr", "Mrs", "Ms" and "St" without a full stop count before a capitalized word | on |
+| `repeated-opener` | three sentences in a row starting with the same word | on |
+| `initial` | a name's initials: two or more with full stops before a name ("J. P. Lyman"), two without before a name ("R A McClure", but not "U S"), or one between two names ("Jacob B. Eckfeldt") or before two names ("A. Loudon Snowden"). A name is a capitalized word with a lowercase letter that isn't a stop word or a common sentence opener; a letter after a label such as "Reverse" isn't an initial, so a letter ending a sentence isn't reported | on |
+| `short-question` | a question of four words or fewer as its own sentence ("Who did it?") | on |
+| `slide-heading` | a sentence whose words, without case or punctuation, are one of the slide's headings (h1 to h6, an element with the class `kicker`, or `data-title`), or open on one and a colon; headings of one word are left out | on |
+| `slide-copy` | a run of five or more words repeated from the slide's visible text (speaker notes, scripts and styles left out), at least three of them lowercase words other than stop words | on |
+| `slide-bullets` | narration that speaks every bullet, two or more, in the slide's order: each bullet is spoken when half its key words appear after the previous bullet's place | off unless `--rules` names it |
+| `digits` | digits, which voices read inconsistently | off unless `--rules` names it |
+
+Sentences end at `.`, `!` or `?` followed by a space or the end, except after common abbreviations ("Dr.", "Mr.",
+"Mrs.", "St.", "Jr.", "Sr.", "vs.", and titles such as "Gen." and "Col.") and single capital initials ("B. Max Mehl").
+
+## Narration Cues
+
+A list slide often keeps its bullets on screen while the narration spends twenty seconds or more on each. Learners
+then either stop looking at the slide or search it for the item being spoken. A cue ties the two together: the item
+being spoken is emphasised while it is spoken. This is signaling, in the multimedia-learning sense: a cue that
+connects what is heard with what is seen, so attention isn't spent finding it.
+
+### Format
+
+- A slide element that can be cued carries `data-cue="<name>"`, a name unique within its slide, such as a list item
+  (`<li data-cue="owners">`).
+- Narration marks where an item becomes current with `[CUE:<name>]`, and where no item is current with `[CUE]`. An
+  item stays current until the next cue or the end of the slide.
+- Cues are directives, like `[PAUSE:ms]`: they are not spoken, are stripped before the narration is checked or sent to
+  a voice, and don't change the narration fingerprint.
+
+```html
+<li data-cue="log">Log kept nightly, 1858 to 1891</li>
+...
+data-vo="… [CUE:log] For more than thirty years she wrote in her log every night. …"
+```
+
+The deck package reports, for each slide, its cues in order with each one's word offset in the normalized narration.
+Players and recording tools map offsets to time: a recording from the voice's word timings, a live browser voice from
+its word-boundary events.
+
+### Validation
+
+| Check | Severity |
+|---|---|
+| A cue names no `data-cue` element on its slide | error |
+| Two elements on a slide share a `data-cue` name | error |
+| A `data-cue` element is never cued | warning |
+| The same name is cued twice in a row | warning |
+
+Narration rules (warnings, as the other narration rules):
+
+| Rule | Finds | Default |
+|---|---|---|
+| `long-cue` | more than about 60 words (`--max-cue-words`) spoken while one item is current: around 25 seconds, long enough that learners stop looking at the slide | on |
+| `uncued-list` | narration that walks two or more bullets in the slide's order, as `slide-bullets` finds, on a slide with no cues | off unless `--rules` names it |
+
+`long-cue` answers the question a cue raises: if one item holds the screen for half a minute, emphasis alone won't
+keep the learner with the slide. Shorten what is said about it, or split the slide.
+
+### Presentation
+
+The player and the recording tool apply the same classes, so a deck styles emphasis once, in its theme:
+
+- The current item gets `cue-current`; its cued siblings get `cue-other`. With no current item, neither class is set.
+- Emphasis, never reveal: every item stays visible, so learners can read ahead and look back.
+- Emphasis is a change of weight or an accent beside the item, with the others slightly dimmed; not movement or
+  flashing. Under `prefers-reduced-motion`, changes apply without transition.
+- The cue is never the only signal: the narration names the item it is about.
+
+When to cue: slides whose narration takes a list's items one at a time, in order. Not story slides, and not every
+slide: emphasis that is always moving stops meaning anything.
+
+### Recordings
+
+`recordings.json` gives each slide's cues with their start times, measured from the slide's start, from the voice's
+word timings. A recording made before cues were added is still current (fingerprints ignore cues) but has no cue
+times; the report says so, and re-recording adds them.
+
+## Narration Agent Team
+
+The narration agents are maintained in [agent-team-course](https://github.com/academyosio/agent-team-course), with
+the other agents for making courses, in the multi-agent-spec format, with plugins generated by assistantkit. course-spec
+holds the format, the deterministic checks and the style guide the agents follow.
+
+- `narration-writer` rewrites a slide's narration for the ear, following the style guide, without adding facts.
+- `narration-fact-checker` compares narration with its source, the course's article or the slide, and reports anything
+  added, any quiz-tested detail dropped, and any hedge or attribution changed in strength. Read-only.
+- `narration-ear-reviewer` reads each lesson as a listener would, without the slides, and reports what sounds written.
+  Read-only.
+- `narration-slide-reviewer` reads each slide's narration with the slide in view and reports narration that reads the
+  slide aloud. Read-only.
+- The `narration-fix` loop (VEAL) validates with `coursespec narration --fail` and the three reviewers, acts with the
+  writer, stops after three attempts, and escalates to a person.
+- The `narration-review` command runs the loop on a deck, and the `narration-style` skill carries the guide's rules.
 
 ## AcademyOS Course Sync
 

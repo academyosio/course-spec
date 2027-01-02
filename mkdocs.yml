@@ -26,6 +26,7 @@ nav:
       - Getting started: guides/getting-started.md
       - The course directory: guides/course-directory.md
       - Decks and narration: guides/decks-and-narration.md
+      - Writing narration: guides/narration-style.md
       - Quizzes: guides/quizzes.md
       - Published state and fingerprints: guides/published-state.md
       - Validating a course: guides/validating.md

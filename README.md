@@ -22,11 +22,23 @@ go install github.com/academyosio/course-spec/cmd/coursespec@latest
 ```bash
 coursespec validate <dir>      # check a course; exits non-zero on errors
 coursespec lessons <dir>       # list sections, lessons, and quizzes with publish status
+coursespec narration <dir>     # check narration style: long sentences, unspoken punctuation, symbols
 coursespec schema [name]       # print a JSON Schema: course, section, quiz, published, recordings
 ```
 
-Given a directory without a `course.json`, `validate` and `lessons` act on
-every course beneath it. Add `--format json` for tools and agents.
+Given a directory without a `course.json`, `validate`, `lessons` and
+`narration` act on every course beneath it. Add `--format json` for tools and
+agents.
+
+## Narration review
+
+Narration is written for the ear: see
+[Writing Narration](docs/guides/narration-style.md) for the rules and the
+review process. `coursespec narration` runs the checks a program can make.
+For the rest, the narration agents in
+[agent-team-course](https://github.com/academyosio/agent-team-course), a
+writer, a fact checker, an ear reviewer and a slide reviewer in a fix loop,
+review what a program can't judge; run `/narration-review <dir>`.
 
 Each finding names the file, a JSON pointer or slide, the problem, and a fix:
 

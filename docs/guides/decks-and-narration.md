@@ -29,6 +29,8 @@ by `vac`, and played by platforms such as AcademyOS.
   language.
 - **`[PAUSE:ms]`** directives are timing for the recording tool, not spoken
   text.
+- **Write narration for the ear.** [Writing Narration](narration-style.md)
+  has the rules, the `coursespec narration` checks, and the review process.
 - **The deck opens at a slide** named by the URL fragment, such as
   `#methods`, and moves when the fragment changes.
 
