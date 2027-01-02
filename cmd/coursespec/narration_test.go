@@ -35,7 +35,7 @@ func TestNarrationFindingsJSONAndFail(t *testing.T) {
 	if edited == string(data) {
 		t.Fatal("no data-vo in the deck")
 	}
-	if err := os.WriteFile(decks[0], []byte(edited), 0o644); err != nil {
+	if err := os.WriteFile(decks[0], []byte(edited), 0o600); err != nil { //nolint:gosec // a deck in the test's own copy of the course
 		t.Fatal(err)
 	}
 
