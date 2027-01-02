@@ -20,12 +20,69 @@
       ],
       "documentation": [
         {
+          "description": "Writing Narration guide, linked from the Decks and Narration and AI Agents guides and the README"
+        },
+        {
           "description": "v0.2.1 release notes"
         }
       ],
       "upgradeGuide": [
         {
-          "description": "Require v0.2.1 in place of v0.2.0; nothing else changes"
+          "description": "Require v0.2.1 in place of v0.2.0; the format and existing Go API are unchanged, and narration findings are warnings that never make a course invalid"
+        }
+      ],
+      "highlights": [
+        {
+          "description": "`coursespec narration <dir>` reports narration a listener can't follow, a voice reads badly, or that reads the slide aloud, naming the rule, slide, sentence and a fix",
+          "commit": "e00ea06",
+          "rmis": [
+            "RMI-COURSESPEC-025"
+          ]
+        },
+        {
+          "description": "Writing Narration, a style guide for writing for the ear, with a review from the checks to listening",
+          "commit": "1c6adba",
+          "rmis": [
+            "RMI-COURSESPEC-023"
+          ]
+        }
+      ],
+      "added": [
+        {
+          "description": "The `narration` package: `Check`, `CheckDeck`, `Options`, `Finding` and `Sentences`, with rules for long sentences and slides, unheard punctuation, colons and long lists, symbols, phrases from writing, repeated openers, and digits (off by default)",
+          "commit": "00fc9d4",
+          "rmis": [
+            "RMI-COURSESPEC-024"
+          ]
+        },
+        {
+          "description": "`coursespec narration` with text or JSON output, `--max-words`, `--max-slide-words`, `--rules`, `--skip` and `--fail`",
+          "commit": "e00ea06",
+          "rmis": [
+            "RMI-COURSESPEC-025"
+          ]
+        },
+        {
+          "description": "`slide-copy` and `slide-bullets` (off by default) rules for narration that repeats its slide",
+          "commit": "6365176"
+        },
+        {
+          "description": "`initial` rule for initials spoken in a name",
+          "commit": "91bc0d9",
+          "rmis": [
+            "RMI-COURSESPEC-024"
+          ]
+        },
+        {
+          "description": "`short-question` and `slide-heading` rules for a heading read aloud",
+          "commit": "ed274b2",
+          "rmis": [
+            "RMI-COURSESPEC-024"
+          ]
+        },
+        {
+          "description": "`abbreviation` rule for titles and abbreviations a voice may read as written, each with how it is said",
+          "commit": "990d747"
         }
       ]
     },
